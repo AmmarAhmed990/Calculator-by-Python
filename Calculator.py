@@ -29,7 +29,7 @@ window.resizable(False,False)
 
 frame=tkinter.Frame(window)
 label=tkinter.Label(frame, text="0", font=("Arial",30),background=color_Black,
-                    foreground=color_white,anchor="e")
+                    foreground=color_white,anchor="e" ,width=column_count)
 
 
 
@@ -62,27 +62,79 @@ frame.pack()
 A="0"
 operation=None
 B=None
+def clear():
+    global A, B, operation
+    A = "0"
+    B = None
+    operation = None
+    label.configure(text="0")
+
+def remove_zero_decimal(num):
+    if num % 1 == 0:
+        num = int(num)
+    return str(num)
 
 def button_click(value):
     global right_symbols, top_symbols, label, A, B, operation
-    print("Clicked:", value, "| Before:", label["text"])
+
     if value in top_symbols:
-        pass
+        if value == "AC":
+            clear()
+        elif value == "+/-":
+            result = float(label["text"]) * -1
+            label.configure(text=remove_zero_decimal(result))
+        elif value == "%":
+            result = float(label["text"]) / 100
+            label.configure(text=remove_zero_decimal(result))
+
+
+
     elif value in right_symbols:
-        pass
+        if value == "=":
+            if A is not None and operation is not None:
+                B = label["text"]
+                numA = float(A)
+                numB = float(B)
+
+
+
+
+                if operation == "+":
+                   
+                    label.configure(text=remove_zero_decimal(numA + numB))
+                elif operation == "-":
+
+                    label.configure(text=remove_zero_decimal(numA - numB))
+                elif operation == "×":
+
+                    label.configure(text=remove_zero_decimal(numA * numB))
+                elif operation == "÷":
+
+                    if numB != 0:
+                        label.configure(text=remove_zero_decimal(numA / numB))
+                    else:
+                        label.configure(text="Error")
+
+                A = "0"
+                B = None
+                operation = None
+
+        elif value in "+-×÷":
+            if operation is None:
+                A = label["text"]
+                label.configure(text="0")
+                B = "0"
+            operation = value
+
     else:
         if value == ".":
-            pass
+            if "." not in label["text"]:
+                label.configure(text=label["text"] + value)
         elif value in "0123456789":
             if label["text"] == "0":
                 label.configure(text=value)
             else:
                 label.configure(text=label["text"] + value)
-
-
-
-
-
 
 # place of the window on the screen
 window.update()
